@@ -14,7 +14,6 @@ services:
       - config_file=/etc/postgresql/postgresql.conf
       - -c
       - hba_file=/etc/postgresql/pg_hba.conf
-    # [BLOK 3 - HARDENING] Usuń lub zakomentuj sekcję `ports:` poniżej, aby odciąć bezpośredni dostęp z hosta:
     ports:
       - "${PG_PORT:-5432}:5432"
     volumes:
@@ -33,76 +32,6 @@ services:
       retries: 15
       start_period: 15s
 
-  openldap:
-    build:
-      context: ./services/openldap
-    container_name: lab-openldap
-    restart: unless-stopped
-    environment:
-      LDAP_ADMIN_PASSWORD: ${LDAP_ADMIN_PASSWORD:-LdapAdminSecret123!}
-    networks:
-      - db-net
-    healthcheck:
-      test: ["CMD-SHELL", "ldapwhoami -x -H ldap://127.0.0.1:389 >/dev/null 2>&1"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 10s
-
-  mongo:
-    image: mongo:8
-    container_name: lab-mongo
-    restart: unless-stopped
-    # [BLOK 3 - HARDENING] Usuń lub zakomentuj sekcję `ports:` poniżej, aby odciąć bezpośredni dostęp z hosta:
-    ports:
-      - "${MONGO_PORT:-27017}:27017"
-    volumes:
-      - mongo_data:/data/db
-      - ./services/mongo/init:/docker-entrypoint-initdb.d:ro
-    networks:
-      - db-net
-    healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 10s
-
-  app-demo:
-    build:
-      context: ./services/app-demo
-    container_name: lab-app-demo
-    restart: unless-stopped
-    environment:
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_NAME: ${POSTGRES_DB:-secacademy}
-      DB_USER: app_user
-      # [BLOK 3 - HARDENING] Zmień USE_DOCKER_SECRET na `true`, usuń DB_PASSWORD z environment i odkomentuj `secrets:` poniżej:
-      DB_PASSWORD: ${DB_APP_PASSWORD:-AppUserSecret123!}
-      USE_DOCKER_SECRET: ${USE_DOCKER_SECRET:-false}
-      MONGO_URI: mongodb://mongo:27017
-      MONGO_DB: ${MONGO_DB:-secacademy_nosql}
-    # [BLOK 3 - HARDENING] Odkomentuj poniższą sekcję secrets:
-    # secrets:
-    #   - db_app_password
-    ports:
-      - "${APP_PORT:-8000}:8000"
-    depends_on:
-      postgres:
-        condition: service_healthy
-      mongo:
-        condition: service_healthy
-    networks:
-      - app-net
-      - db-net
-    healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://localhost:8000/health | grep -q '\"status\":\"ok\"'"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 5s
-
   jupyter:
     build:
       context: ./services/jupyter
@@ -115,27 +44,17 @@ services:
       PGUSER: ${POSTGRES_USER:-postgres}
       PGPASSWORD: ${POSTGRES_PASSWORD:-PostgresSuperSecret123!}
       PGDATABASE: ${POSTGRES_DB:-secacademy}
-      MONGO_URI: mongodb://mongo:27017
-      APP_DEMO_URL: http://app-demo:8000
       PYTHONPATH: /workspace/notebooks
     ports:
       - "${JUPYTER_PORT:-8888}:8888"
     volumes:
       - ./notebooks:/workspace/notebooks
-      - ./migrations:/workspace/migrations
       - ./scripts:/workspace/scripts
       - pg_backups:/backups
     depends_on:
       postgres:
         condition: service_healthy
-      openldap:
-        condition: service_healthy
-      mongo:
-        condition: service_healthy
-      app-demo:
-        condition: service_healthy
     networks:
-      - app-net
       - db-net
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://localhost:8888/api >/dev/null || exit 1"]
@@ -144,20 +63,10 @@ services:
       retries: 10
       start_period: 10s
 
-# [BLOK 3 - HARDENING] Definicja Docker Secret (odkomentuj razem z sekcją secrets w app-demo):
-# secrets:
-#   db_app_password:
-#     file: ./secrets/db_app_password.txt
-
 networks:
-  app-net:
-    driver: bridge
   db-net:
     driver: bridge
-    # [BLOK 3 - HARDENING] Odkomentuj poniższą linię, aby odizolować sieć bazodanową od internetu:
-    # internal: true
 
 volumes:
   pg_data:
   pg_backups:
-  mongo_data:
