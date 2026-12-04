@@ -51,17 +51,7 @@ PostgreSQL (`secacademy`):
 
 ---
 
-## 3. Plan zajęć
-
-0. `notebooks/00_generowanie_danych.ipynb` - **generator syntetycznych danych** (Python + `Faker`, stały `SEED`): tworzy schematy, tabele i dane (`app_data`, `sensitive_data`, `legacy`, `audit`, `sec_logs`, `perf` wraz z tabelą wydajnościową `perf.demo_big` do zadań z `EXPLAIN`) oraz scenariusz bezpieczeństwa (brute-force, nocna eksfiltracja, `Marketing -> Payroll`). Bootstrap klastra (`services/postgres/initdb/`) tworzy **tylko role startowe**; schemat i zawartość pochodzą z tego notebooka. Skala jest konfigurowalna na górze, a uruchomienie go ponownie przywraca **wyjściowy, celowo podatny stan** środowiska (*reset*).
-
-1. `notebooks/01_projektowanie_ddl_dml.ipynb` - 52 zadania (0.1-0.22 wprowadzające: `SELECT`, filtrowanie, funkcje, agregacje, `GROUP BY`, `JOIN`, podzapytania, CTE i DML; 1.1-1.30 projektowe: normalizacja `legacy_flat_employees`, DDL tabela po tabeli, `ALTER TABLE`, `NUMERIC` vs `FLOAT`, `IDENTITY`, widoki maskujące, ETL, testy więzów, `TRUNCATE` vs `DELETE`, seria o transakcjach (atomiczność `BEGIN`/`COMMIT`/`ROLLBACK`, poziomy izolacji, blokady wierszy, `ON CONFLICT`), *soft delete* oraz **seria o `EXPLAIN`** na tabeli `perf.demo_big` z notebooka 00: `EXPLAIN` vs `EXPLAIN ANALYZE`, `Seq Scan` vs `Index Scan`, indeks złożony i kolejność kolumn, indeks częściowy, indeks kryjący (`INCLUDE`, `Index Only Scan`) i indeks wyrażeniowy).
-
-2. `notebooks/02_analityka_genai_sqli.ipynb` - 35 zadań (2.1-2.22 analityka SQL, 2.23-2.35 bezpieczeństwo): eksploracja ~100 tys. logów i wykrywanie 3 anomalii (`brute-force`, nocna eksfiltracja, `Marketing -> Payroll`) prostym SQL (`GROUP BY`, `HAVING`, `JOIN`, podzapytania, `generate_series`, `UNION ALL`), wypełnianie brakujących godzin, `EXPLAIN`/`EXPLAIN ANALYZE` i indeksy (b-tree, częściowy, złożony), 6 zadań „błędne zapytanie do poprawy" (m.in. `NOT IN` i `NULL`, priorytet `AND`/`OR`, dzielenie całkowite, brak `DISTINCT`, `LIKE` vs `ILIKE`), symulacja SQL Injection w Pythonie (normalne wejście, tautologia, `UNION SELECT`, eksfiltracja PII, parametryzacja) oraz mitygacja po stronie bazy (`REVOKE`, `statement_timeout`).
-
----
-
-## 4. Architektura środowiska
+## 3. Architektura środowiska
 
 | Kontener | Obraz / Technologia | Rola w laboratorium | Port (host) |
 |---|---|---|---|
