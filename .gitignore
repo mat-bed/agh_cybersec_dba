@@ -18,3 +18,4 @@ notebooks/solutions/
 notebooks/03_*.ipynb
 notebooks/04_*.ipynb
 migrations/
+scripts/alert_simulator.py
