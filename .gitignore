@@ -5,11 +5,10 @@ __pycache__/
 
 # Konfiguracja lokalna i sekrety (student tworzy .env z .env.example)
 .env
-db-security-lab/.env
-db-security-lab/secrets/
+secrets/
 
 # Rozwiązania oraz materiał nieprzeznaczony dla studentów
-db-security-lab/notebooks/solutions/
-db-security-lab/notebooks/03_*.ipynb
-db-security-lab/notebooks/04_*.ipynb
-db-security-lab/migrations/
+notebooks/solutions/
+notebooks/03_*.ipynb
+notebooks/04_*.ipynb
+migrations/
