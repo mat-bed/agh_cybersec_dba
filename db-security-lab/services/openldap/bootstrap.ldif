@@ -1,0 +1,72 @@
+# Jednostki organizacyjne (OU)
+dn: ou=users,dc=secacademy,dc=local
+objectClass: organizationalUnit
+ou: users
+
+dn: ou=groups,dc=secacademy,dc=local
+objectClass: organizationalUnit
+ou: groups
+
+# Użytkownicy (hasło labowe: LabPass123!)
+dn: uid=j.nowak,ou=users,dc=secacademy,dc=local
+objectClass: inetOrgPerson
+objectClass: organizationalPerson
+objectClass: person
+uid: j.nowak
+cn: Jan Nowak
+sn: Nowak
+givenName: Jan
+mail: j.nowak@secacademy.local
+userPassword: LabPass123!
+
+dn: uid=a.zielinska,ou=users,dc=secacademy,dc=local
+objectClass: inetOrgPerson
+objectClass: organizationalPerson
+objectClass: person
+uid: a.zielinska
+cn: Anna Zielinska
+sn: Zielinska
+givenName: Anna
+mail: a.zielinska@secacademy.local
+userPassword: LabPass123!
+
+dn: uid=m.kowalski,ou=users,dc=secacademy,dc=local
+objectClass: inetOrgPerson
+objectClass: organizationalPerson
+objectClass: person
+uid: m.kowalski
+cn: Marek Kowalski
+sn: Kowalski
+givenName: Marek
+mail: m.kowalski@secacademy.local
+userPassword: LabPass123!
+
+dn: uid=svc_backup,ou=users,dc=secacademy,dc=local
+objectClass: inetOrgPerson
+objectClass: organizationalPerson
+objectClass: person
+uid: svc_backup
+cn: Service Backup
+sn: Backup
+mail: svc_backup@secacademy.local
+userPassword: LabPass123!
+
+# Grupy
+dn: cn=dba,ou=groups,dc=secacademy,dc=local
+objectClass: groupOfNames
+cn: dba
+description: Database Administrators
+member: uid=m.kowalski,ou=users,dc=secacademy,dc=local
+member: uid=svc_backup,ou=users,dc=secacademy,dc=local
+
+dn: cn=analysts,ou=groups,dc=secacademy,dc=local
+objectClass: groupOfNames
+cn: analysts
+description: Security Analysts
+member: uid=j.nowak,ou=users,dc=secacademy,dc=local
+
+dn: cn=app_users,ou=groups,dc=secacademy,dc=local
+objectClass: groupOfNames
+cn: app_users
+description: Application Users
+member: uid=a.zielinska,ou=users,dc=secacademy,dc=local
