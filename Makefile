@@ -1,6 +1,6 @@
 .PHONY: up down build logs ps smoke-test reset-db generate-data clean
 
-COMPOSE = docker compose
+COMPOSE = docker-compose
 
 up:
 	@test -f .env || cp .env.example .env
@@ -31,7 +31,7 @@ reset-db:
 	@echo "Przywracanie czystego stanu bazy PostgreSQL i MongoDB..."
 	$(COMPOSE) down -v
 	@test -f .env || cp .env.example .env
-	$(COMPOSE) up -d --wait
+	$(COMPOSE) up -d
 	$(MAKE) generate-data
 	@echo "Środowisko przywrócone do stanu początkowego (role z initdb + dane z notebooka 00)."
 

@@ -41,17 +41,17 @@ Główna procedura uruchomienia:
 cp .env.example .env
 
 # 2. Zbuduj i uruchom kontenery
-docker compose build
-docker compose up -d --wait
+docker-compose build
+docker-compose up -d
 
 # 3. Wygeneruj schemat i dane (notebook 00)
-docker compose exec jupyter sh -c "cd /workspace/notebooks && jupyter nbconvert --to notebook --execute --output /tmp/00_generate.ipynb 00_generowanie_danych.ipynb"
+docker-compose exec jupyter sh -c "cd /workspace/notebooks && jupyter nbconvert --to notebook --execute --output /tmp/00_generate.ipynb 00_generowanie_danych.ipynb"
 
 # 4. Sprawdź środowisko
-docker compose ps
+docker-compose ps
 ```
 
-Na Windows (PowerShell) zamiast `cp` użyj `Copy-Item .env.example .env`; pozostałe polecenia `docker compose ...` są identyczne.
+Na Windows (PowerShell) zamiast `cp` użyj `Copy-Item .env.example .env`; pozostałe polecenia `docker-compose ...` są identyczne.
 
 Następnie otwórz JupyterLab: **http://localhost:8888**. Token jest domyślnie wyłączony (`JUPYTER_TOKEN=` w `.env`); można ustawić własny.
 
@@ -61,10 +61,10 @@ Następnie otwórz JupyterLab: **http://localhost:8888**. Token jest domyślnie 
 
 | Polecenie | Opis |
 |---|---|
-| `docker compose ps` | status kontenerów |
-| `docker compose logs -f --tail=100` | podgląd logów |
-| `docker compose down` | zatrzymanie środowiska |
-| `docker compose down -v` | usunięcie kontenerów i wolumenów (czysty reset; potem ponownie krok 3) |
+| `docker-compose ps` | status kontenerów |
+| `docker-compose logs -f --tail=100` | podgląd logów |
+| `docker-compose down` | zatrzymanie środowiska |
+| `docker-compose down -v` | usunięcie kontenerów i wolumenów (czysty reset; potem ponownie krok 3) |
 
 Na Linux/macOS te same operacje mają skróty w `Makefile` (`make up`, `make down`, `make generate-data`, `make smoke-test`).
 
