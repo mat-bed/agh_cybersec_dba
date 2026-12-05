@@ -30,7 +30,7 @@ sudo systemctl restart containerd
 sudo systemctl restart docker
 ```
 
-Po dodaniu do grupy `docker` **wyloguj się i zaloguj ponownie** (albo uruchom `newgrp docker`), inaczej polecenia `docker` nadal będą wymagały `sudo`.
+Po dodaniu do grupy `docker` **wyloguj się i zaloguj ponownie** (albo uruchom `newgrp docker`), aby zmiana uprawnień zaczęła obowiązywać.
 
 Sprawdzenie konfiguracji:
 
