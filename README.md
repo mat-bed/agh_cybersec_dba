@@ -10,7 +10,7 @@ Wymagania: Docker (Docker Desktop na Windows/macOS albo Docker Engine z Compose 
 
 ### Komputery w salach IT AGH (Linux)
 
-Na współdzielonych maszynach laboratoryjnych domyślna konfiguracja Dockera (sterownik `overlay2`, dane w katalogu domowym) bywa niedostępna. W takim wypadku przygotuj Dockera jednorazowo:
+Na komputerach w salach IT AGH przygotuj Dockera jednorazowo:
 
 ```bash
 # 1. Konfiguracja: sterownik vfs oraz data-root w /tmp
@@ -31,12 +31,6 @@ sudo systemctl restart docker
 ```
 
 Po dodaniu do grupy `docker` **wyloguj się i zaloguj ponownie** (albo uruchom `newgrp docker`), aby zmiana uprawnień zaczęła obowiązywać.
-
-Sprawdzenie konfiguracji:
-
-```bash
-docker info | grep -E "Storage Driver|Docker Root Dir"
-```
 
 > `data-root` w `/tmp` jest tymczasowy: po restarcie komputera obrazy i wolumeny znikną. Na maszynach współdzielonych jest to zamierzone, a środowisko odtwarza się od nowa.
 
