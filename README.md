@@ -8,6 +8,40 @@
 
 Wymagania: Docker (Docker Desktop na Windows/macOS albo Docker Engine z Compose na Linuxie).
 
+### Komputery w salach IT AGH (Linux)
+
+Na współdzielonych maszynach laboratoryjnych domyślna konfiguracja Dockera (sterownik `overlay2`, dane w katalogu domowym) bywa niedostępna. W takim wypadku przygotuj Dockera jednorazowo:
+
+```bash
+# 1. Konfiguracja: sterownik vfs oraz data-root w /tmp
+sudo mkdir -p /etc/docker
+sudo tee /etc/docker/daemon.json >/dev/null <<'EOF'
+{
+  "storage-driver": "vfs",
+  "data-root": "/tmp/docker-cybersec"
+}
+EOF
+
+# 2. Dodanie bieżącego użytkownika do grupy docker
+sudo usermod -aG docker "$USER"
+
+# 3. Restart usług, aby wczytać nową konfigurację
+sudo systemctl restart containerd
+sudo systemctl restart docker
+```
+
+Po dodaniu do grupy `docker` **wyloguj się i zaloguj ponownie** (albo uruchom `newgrp docker`), inaczej polecenia `docker` nadal będą wymagały `sudo`.
+
+Sprawdzenie konfiguracji:
+
+```bash
+docker info | grep -E "Storage Driver|Docker Root Dir"
+```
+
+> `data-root` w `/tmp` jest tymczasowy: po restarcie komputera obrazy i wolumeny znikną. Na maszynach współdzielonych jest to zamierzone, a środowisko odtwarza się od nowa.
+
+Główna procedura uruchomienia:
+
 ```bash
 # 1. Skopiuj konfigurację
 cp .env.example .env
