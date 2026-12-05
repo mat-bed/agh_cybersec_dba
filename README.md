@@ -13,7 +13,11 @@ Wymagania: Docker (Docker Desktop na Windows/macOS albo Docker Engine z Compose 
 Na komputerach w salach IT AGH przygotuj Dockera jednorazowo:
 
 ```bash
-# 1. Konfiguracja: sterownik vfs oraz data-root w /tmp
+# 1. Instalacja docker-compose
+sudo apt update
+sudo apt install -y docker-compose
+
+# 2. Konfiguracja: sterownik vfs oraz data-root w /tmp
 sudo mkdir -p /etc/docker
 sudo tee /etc/docker/daemon.json >/dev/null <<'EOF'
 {
@@ -22,15 +26,22 @@ sudo tee /etc/docker/daemon.json >/dev/null <<'EOF'
 }
 EOF
 
-# 2. Dodanie bieżącego użytkownika do grupy docker
+# 3. Dodanie bieżącego użytkownika do grupy docker
 sudo usermod -aG docker "$USER"
 
-# 3. Restart usług, aby wczytać nową konfigurację
+# 4. Restart usług, aby wczytać nową konfigurację
 sudo systemctl restart containerd
 sudo systemctl restart docker
 ```
 
 Po dodaniu do grupy `docker` **wyloguj się i zaloguj ponownie** (albo uruchom `newgrp docker`), aby zmiana uprawnień zaczęła obowiązywać.
+
+Przed uruchomieniem sklonuj repozytorium:
+
+```bash
+git clone https://github.com/mat-bed/agh_cybersec_dba.git
+cd agh_cybersec_dba
+```
 
 Główna procedura uruchomienia:
 
