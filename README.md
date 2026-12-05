@@ -32,8 +32,6 @@ sudo systemctl restart docker
 
 Po dodaniu do grupy `docker` **wyloguj się i zaloguj ponownie** (albo uruchom `newgrp docker`), aby zmiana uprawnień zaczęła obowiązywać.
 
-> `data-root` w `/tmp` jest tymczasowy: po restarcie komputera obrazy i wolumeny znikną. Na maszynach współdzielonych jest to zamierzone, a środowisko odtwarza się od nowa.
-
 Główna procedura uruchomienia:
 
 ```bash
@@ -53,7 +51,7 @@ docker-compose ps
 
 Na Windows (PowerShell) zamiast `cp` użyj `Copy-Item .env.example .env`; pozostałe polecenia `docker-compose ...` są identyczne.
 
-Następnie otwórz JupyterLab: **http://localhost:8888**. Token jest domyślnie wyłączony (`JUPYTER_TOKEN=` w `.env`); można ustawić własny.
+Następnie otwórz JupyterLab: **http://localhost:8888**.
 
 > Przy pierwszym starcie kontener PostgreSQL tworzy **tylko role startowe** (konta). Schemat, tabele i dane powstają w notebooku `notebooks/00_generowanie_danych.ipynb` - uruchom go (krok 3), zanim zaczniesz Bloki 1-2.
 
