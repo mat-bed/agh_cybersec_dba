@@ -75,7 +75,7 @@ Bazę możesz też przeglądać i uruchamiać w niej SQL w pgAdmin:
 
 > Dane logowania do pgAdmin są w `.env` (`PGADMIN_DEFAULT_EMAIL`, `PGADMIN_DEFAULT_PASSWORD`). Przy pustym wolumenie `pgadmin_data` konto i serwer `secacademy` tworzą się automatycznie z `services/pgadmin/servers.json`.
 
-> Przy pierwszym starcie kontener PostgreSQL tworzy **tylko role startowe** (konta). Schemat, tabele i dane powstają w notebooku `notebooks/00_generowanie_danych.ipynb` - uruchom go (krok 3), zanim zaczniesz Bloki 1-2.
+> Przy pierwszym starcie kontener PostgreSQL tworzy **tylko role startowe** (konta). Schemat, tabele i dane powstają w notebooku `notebooks/00_generowanie_danych.ipynb` - uruchom go (krok 3), zanim zaczniesz Bloki 1-4.
 
 ### Klient MongoDB (MongoDB Compass)
 
