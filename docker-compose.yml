@@ -40,7 +40,6 @@ services:
       - "${MONGO_PORT:-27017}:27017"
     volumes:
       - mongo_data:/data/db
-      - ./services/mongo/init:/docker-entrypoint-initdb.d:ro
     networks:
       - db-net
     healthcheck:

@@ -95,9 +95,9 @@ sudo apt install ./mongodb-compass_1.53.4_amd64.deb
 Następnie uruchom Compass i połącz się z bazą:
 
 - **Connection string:** `mongodb://localhost:27017`
-- Baza: **secacademy_nosql**, kolekcje: **users** i **device_events**.
+- Baza: **secacademy_nosql**, kolekcje: **employees**, **departments**, **projects**, **login_events**.
 
-> MongoDB działa w środowisku labowym **bez uwierzytelniania** (celowo - do zadań o audycie z Bloku 4), więc w Compass wystarczy `mongodb://localhost:27017`. Kolekcje i dane tworzy `services/mongo/init/01_seed.js` przy pierwszym starcie kontenera (port `27017` jest wystawiony na hosta w `docker-compose.yml`).
+> MongoDB działa w środowisku labowym **bez uwierzytelniania** (celowo - do zadań o audycie z Bloku 4), więc w Compass wystarczy `mongodb://localhost:27017`. Kolekcje i dane (te same co w PostgreSQL) tworzy notebook `00_generowanie_danych.ipynb` (port `27017` jest wystawiony na hosta w `docker-compose.yml`).
 
 ### Przydatne polecenia
 
@@ -125,7 +125,7 @@ pgAdmin (panel WWW):
 
 MongoDB (`secacademy_nosql`):
 - Brak uwierzytelniania (środowisko labowe); połączenie: `mongodb://localhost:27017`
-- Kolekcja `users`: `admin` / `SuperMongoAdminPassword999!`, pozostali użytkownicy / `LabPass123!`
+- Kolekcja `employees`: 20 pracowników (te same nazwiska co w PostgreSQL); hasło labowe: `LabPass123!`
 
 MongoDB Compass (klient graficzny):
 - Połączenie: `mongodb://localhost:27017` (bez uwierzytelniania)

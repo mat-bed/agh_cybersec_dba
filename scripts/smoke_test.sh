@@ -37,14 +37,14 @@ echo "  - Anomalia #3 (k.adamski -> Payroll): $role_anom wpis"
 [ "$exfil_count" -eq 15 ] || { echo "BŁĄD: Oczekiwano 15 zapytań eksfiltracyjnych"; exit 1; }
 [ "$role_anom" -eq 1 ] || { echo "BŁĄD: Brak anomalii #3 (k.adamski -> Payroll)"; exit 1; }
 
-echo "=== [3/4] Weryfikacja MongoDB (dane z services/mongo/init) ==="
-mongo_users=$(docker exec lab-mongo mongosh --quiet --eval 'db.getSiblingDB("secacademy_nosql").users.countDocuments()')
-mongo_events=$(docker exec lab-mongo mongosh --quiet --eval 'db.getSiblingDB("secacademy_nosql").device_events.countDocuments()')
-echo "  - secacademy_nosql.users: $mongo_users"
-echo "  - secacademy_nosql.device_events: $mongo_events"
+echo "=== [3/4] Weryfikacja MongoDB (dane z notebooka 00) ==="
+mongo_emp=$(docker exec lab-mongo mongosh --quiet --eval 'db.getSiblingDB("secacademy_nosql").employees.countDocuments()')
+mongo_events=$(docker exec lab-mongo mongosh --quiet --eval 'db.getSiblingDB("secacademy_nosql").login_events.countDocuments()')
+echo "  - secacademy_nosql.employees: $mongo_emp"
+echo "  - secacademy_nosql.login_events: $mongo_events"
 
-[ "$mongo_users" -eq 4 ] || { echo "BŁĄD: Oczekiwano 4 dokumentów w users"; exit 1; }
-[ "$mongo_events" -eq 3 ] || { echo "BŁĄD: Oczekiwano 3 dokumentów w device_events"; exit 1; }
+[ "$mongo_emp" -ge 20 ] || { echo "BŁĄD: brak danych MongoDB. Uruchom najpierw: make generate-data (notebook 00)."; exit 1; }
+[ "$mongo_events" -ge 60000 ] || { echo "BŁĄD: Oczekiwano ~60000 logowań w login_events"; exit 1; }
 
 echo "=== [4/4] Weryfikacja JupyterLab + JupySQL + połączeń Python ==="
 docker exec lab-jupyter python3 -c "
@@ -54,7 +54,7 @@ engine = sqlalchemy.create_engine(os.environ['DATABASE_URL'])
 with engine.connect() as conn:
     assert conn.execute(sqlalchemy.text('SELECT 1')).scalar() == 1
 client = MongoClient(os.environ['MONGO_URI'])
-assert client['secacademy_nosql']['users'].count_documents({}) == 4
+assert client['secacademy_nosql']['employees'].count_documents({}) == 20
 print('  - Połączenia Python -> PostgreSQL & MongoDB OK.')
 "
 
