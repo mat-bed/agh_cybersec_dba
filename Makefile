@@ -1,4 +1,4 @@
-.PHONY: up down build logs ps smoke-test reset-db generate-data clean
+.PHONY: up down build logs ps smoke-test reset-db generate-data clean prune
 
 COMPOSE = docker-compose
 
@@ -37,3 +37,9 @@ reset-db:
 
 clean:
 	$(COMPOSE) down -v --rmi local --remove-orphans
+
+prune:
+	@echo "Usuwanie nieużywanych obrazów, kontenerów, sieci i cache (zwalnia miejsce na dysku)..."
+	docker system prune -af
+	docker builder prune -af
+	@echo "Gotowe."

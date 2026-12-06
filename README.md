@@ -13,16 +13,20 @@ Wymagania: Docker (Docker Desktop na Windows/macOS albo Docker Engine z Compose 
 Na komputerach w salach IT AGH przygotuj Dockera jednorazowo:
 
 ```bash
-# 1. Instalacja docker-compose
+# 1. Instalacja docker-compose oraz fuse-overlayfs
 sudo apt update
-sudo apt install -y docker-compose
+sudo apt install -y docker-compose fuse-overlayfs
 
-# 2. Konfiguracja: sterownik vfs oraz data-root w /tmp
+# 2. Konfiguracja: sterownik fuse-overlayfs oraz data-root na dysku z zapasem miejsca
+#    fuse-overlayfs współdzieli warstwy obrazów (oszczędza miejsce) i działa także tam,
+#    gdzie overlay2 nie wstaje (np. katalog domowy na NFS). Sprawdź wolne miejsce:
+#    df -h /  /var  /home  i ustaw data-root na największym TRWAŁYM dysku (nie na /tmp,
+#    które bywa czyszczone po restarcie). Ścieżkę dostosuj do swojej maszyny.
 sudo mkdir -p /etc/docker
 sudo tee /etc/docker/daemon.json >/dev/null <<'EOF'
 {
-  "storage-driver": "vfs",
-  "data-root": "/tmp/docker-cybersec"
+  "storage-driver": "fuse-overlayfs",
+  "data-root": "/var/lib/docker-cybersec"
 }
 EOF
 
@@ -35,6 +39,30 @@ sudo systemctl restart docker
 ```
 
 Po dodaniu do grupy `docker` **wyloguj się i zaloguj ponownie** (albo uruchom `newgrp docker`), aby zmiana uprawnień zaczęła obowiązywać.
+
+### Brak miejsca na dysku (`no space left on device`)
+
+Sterownik **`fuse-overlayfs`** współdzieli warstwy obrazów (zużywa znacznie mniej miejsca niż `vfs`),
+ale każde `docker-compose build` dodaje **cache**. Gdy `build` lub `up` kończą się błędem o braku miejsca:
+
+```bash
+# 1. Sprawdź, gdzie brakuje miejsca i co zajmuje Docker
+df -h /  /var  /home  /tmp
+docker system df
+
+# 2. Zwolnij miejsce (usuwa nieużywane obrazy, kontenery, sieci i cache)
+docker system prune -af
+docker builder prune -af
+# na Linux/macOS te dwie komendy mają skrót: make prune
+
+# 3. Sprawdź, gdzie Docker trzyma dane (data-root powinien być na dysku z zapasem, nie w czyszczonym /tmp)
+docker info | grep -E 'Storage Driver|Docker Root Dir'
+```
+
+Aby uniknąć problemu na stałe:
+- ustaw `data-root` na **trwałym** dysku z zapasem miejsca (patrz konfiguracja dla sal AGH powyżej),
+- nie buduj obrazów ponownie, jeśli już istnieją - `docker-compose up -d` zbuduje tylko brakujące,
+- na lokalnym dysku (ext4/xfs) `overlay2` jest jeszcze oszczędniejszy od `fuse-overlayfs`; `fuse-overlayfs` stosujemy, gdy `overlay2` nie wstaje (np. NFS).
 
 Przed uruchomieniem sklonuj repozytorium:
 
