@@ -2,7 +2,7 @@
 set -euo pipefail
 
 echo "=== [1/4] Sprawdzanie statusu kontenerów (healthcheck) ==="
-for svc in lab-postgres lab-mongo lab-jupyter lab-pgadmin; do
+for svc in lab-postgres lab-mongo lab-jupyter; do
     status=$(docker inspect -f '{{.State.Health.Status}}' "$svc" 2>/dev/null || echo "missing")
     echo "  - $svc: $status"
     if [ "$status" != "healthy" ]; then

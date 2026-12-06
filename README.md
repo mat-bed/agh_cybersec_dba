@@ -1,6 +1,6 @@
 # db-security-lab - Projektowanie baz danych i analityka bezpieczeństwa
 
-Środowisko laboratoryjne oparte na kontenerach Docker: projektowanie relacyjnych baz danych (DDL, DML, normalizacja, transakcje), analityka bezpieczeństwa (wykrywanie incydentów w logach, audyt zapytań, SQL Injection) oraz praca z bazą dokumentową MongoDB (CRUD, agregacje, NoSQL Injection). Pracujesz w notebookach Jupyter, a bazy możesz przeglądać w pgAdmin (PostgreSQL) oraz w MongoDB Compass (MongoDB).
+Środowisko laboratoryjne oparte na kontenerach Docker: projektowanie relacyjnych baz danych (DDL, DML, normalizacja, transakcje), analityka bezpieczeństwa (wykrywanie incydentów w logach, audyt zapytań, SQL Injection) oraz praca z bazą dokumentową MongoDB (CRUD, agregacje, NoSQL Injection). Pracujesz w notebookach Jupyter, a bazę dokumentową możesz przeglądać w MongoDB Compass.
 
 ---
 
@@ -64,6 +64,9 @@ Na Windows (PowerShell) zamiast `cp` użyj `Copy-Item .env.example .env`; pozost
 
 Następnie otwórz JupyterLab: **http://localhost:8888**.
 
+<!-- pgAdmin tymczasowo wyłączony (powodował problemy na komputerach w salach IT AGH).
+Aby przywrócić, odkomentuj poniższą sekcję i usługę `pgadmin` w docker-compose.yml.
+
 ### Panel bazy danych (pgAdmin)
 
 Bazę możesz też przeglądać i uruchamiać w niej SQL w pgAdmin:
@@ -74,6 +77,7 @@ Bazę możesz też przeglądać i uruchamiać w niej SQL w pgAdmin:
 4. Przy pierwszym połączeniu podaj hasło użytkownika `postgres`: `PostgresSuperSecret123!`.
 
 > Dane logowania do pgAdmin są w `.env` (`PGADMIN_DEFAULT_EMAIL`, `PGADMIN_DEFAULT_PASSWORD`). Przy pustym wolumenie `pgadmin_data` konto i serwer `secacademy` tworzą się automatycznie z `services/pgadmin/servers.json`.
+-->
 
 > Przy pierwszym starcie kontener PostgreSQL tworzy **tylko role startowe** (konta). Schemat, tabele i dane powstają w notebooku `notebooks/00_generowanie_danych.ipynb` - uruchom go (krok 3), zanim zaczniesz Bloki 1-4.
 
@@ -119,9 +123,11 @@ PostgreSQL (`secacademy`):
 - Konto aplikacji: `app_user` / `AppUserSecret123!`
 - Konta audytowe: `svc_reporting` / `ReportingPass123!`, `m.kowalski` / `KowalskiPass123!`, `guest_temp` / `GuestTempPass123!`
 
+<!-- pgAdmin tymczasowo wyłączony (patrz sekcja „Uruchomienie”).
 pgAdmin (panel WWW):
 - Login: `student@example.com` / `AdminPass123!` (zmienne `PGADMIN_DEFAULT_EMAIL` i `PGADMIN_DEFAULT_PASSWORD` w `.env`)
 - Serwer `secacademy` jest dodany automatycznie; hasło do bazy przy pierwszym połączeniu: `PostgresSuperSecret123!`
+-->
 
 MongoDB (`secacademy_nosql`):
 - Brak uwierzytelniania (środowisko labowe); połączenie: `mongodb://localhost:27017`
@@ -140,7 +146,7 @@ MongoDB Compass (klient graficzny):
 | `lab-postgres` | `postgres:18` (z TLS snakeoil) | Baza relacyjna `secacademy` (~100 tys. logów, 3 anomalie) | `5432` |
 | `lab-mongo` | `mongo:8` | Baza dokumentowa `secacademy_nosql` | `27017` |
 | `lab-jupyter` | JupyterLab + JupySQL + pymongo + PostgreSQL 18 CLI | Środowisko pracy studenta (notebooki `.ipynb`) | `8888` |
-| `lab-pgadmin` | pgAdmin 4 | Panel WWW do przeglądania PostgreSQL i uruchamiania SQL | `5050` |
+<!-- (tymczasowo wyłączony) | `lab-pgadmin` | pgAdmin 4 | Panel WWW do przeglądania PostgreSQL i uruchamiania SQL | `5050` | -->
 
-- sieć `db-net` (`bridge`): `postgres`, `mongo`, `jupyter`, `pgadmin`
-- wolumeny: `pg_data` (pliki bazy PostgreSQL), `pg_backups` (kopie zapasowe, montowany w Jupyterze jako `/backups`), `pgadmin_data` (konfiguracja pgAdmin), `mongo_data` (pliki bazy MongoDB)
+- sieć `db-net` (`bridge`): `postgres`, `mongo`, `jupyter`
+- wolumeny: `pg_data` (pliki bazy PostgreSQL), `pg_backups` (kopie zapasowe, montowany w Jupyterze jako `/backups`), `mongo_data` (pliki bazy MongoDB)

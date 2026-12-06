@@ -83,30 +83,32 @@ services:
       retries: 10
       start_period: 10s
 
-  pgadmin:
-    image: dpage/pgadmin4:8
-    container_name: lab-pgadmin
-    restart: unless-stopped
-    environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-student@example.com}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-AdminPass123!}
-    ports:
-      - "${PGADMIN_PORT:-5050}:80"
-    volumes:
-      - pgadmin_data:/var/lib/pgadmin
-      # Prekonfigurowany serwer secacademy (import przy pierwszym starcie, gdy wolumen jest pusty)
-      - ./services/pgadmin/servers.json:/pgadmin4/servers.json:ro
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - db-net
-    healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:80/misc/ping | grep -qi ping || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 12
-      start_period: 30s
+  # UWAGA: pgAdmin tymczasowo wyłączony - powodował problemy na komputerach w salach IT AGH.
+  # Aby go włączyć, odkomentuj poniższy blok (i dodaj lab-pgadmin do scripts/smoke_test.sh).
+  # pgadmin:
+  #   image: dpage/pgadmin4:8
+  #   container_name: lab-pgadmin
+  #   restart: unless-stopped
+  #   environment:
+  #     PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-student@example.com}
+  #     PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-AdminPass123!}
+  #   ports:
+  #     - "${PGADMIN_PORT:-5050}:80"
+  #   volumes:
+  #     - pgadmin_data:/var/lib/pgadmin
+  #     # Prekonfigurowany serwer secacademy (import przy pierwszym starcie, gdy wolumen jest pusty)
+  #     - ./services/pgadmin/servers.json:/pgadmin4/servers.json:ro
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   networks:
+  #     - db-net
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "wget -qO- http://localhost:80/misc/ping | grep -qi ping || exit 1"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 12
+  #     start_period: 30s
 
 networks:
   db-net:
