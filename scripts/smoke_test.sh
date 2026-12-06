@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "=== [1/3] Sprawdzanie statusu kontenerów (healthcheck) ==="
-for svc in lab-postgres lab-jupyter; do
+echo "=== [1/4] Sprawdzanie statusu kontenerów (healthcheck) ==="
+for svc in lab-postgres lab-mongo lab-jupyter lab-pgadmin; do
     status=$(docker inspect -f '{{.State.Health.Status}}' "$svc" 2>/dev/null || echo "missing")
     echo "  - $svc: $status"
     if [ "$status" != "healthy" ]; then
@@ -11,7 +11,7 @@ for svc in lab-postgres lab-jupyter; do
     fi
 done
 
-echo "=== [2/3] Weryfikacja PostgreSQL (dane z notebooka 00) ==="
+echo "=== [2/4] Weryfikacja PostgreSQL (dane z notebooka 00) ==="
 PG_PW="${POSTGRES_PASSWORD:-PostgresSuperSecret123!}"
 
 if ! docker exec -e PGPASSWORD="$PG_PW" lab-postgres psql -U postgres -d secacademy -tAc "SELECT to_regclass('app_data.employees');" | grep -q employees; then
@@ -37,13 +37,25 @@ echo "  - Anomalia #3 (k.adamski -> Payroll): $role_anom wpis"
 [ "$exfil_count" -eq 15 ] || { echo "BŁĄD: Oczekiwano 15 zapytań eksfiltracyjnych"; exit 1; }
 [ "$role_anom" -eq 1 ] || { echo "BŁĄD: Brak anomalii #3 (k.adamski -> Payroll)"; exit 1; }
 
-echo "=== [3/3] Weryfikacja JupyterLab + JupySQL ==="
+echo "=== [3/4] Weryfikacja MongoDB (dane z services/mongo/init) ==="
+mongo_users=$(docker exec lab-mongo mongosh --quiet --eval 'db.getSiblingDB("secacademy_nosql").users.countDocuments()')
+mongo_events=$(docker exec lab-mongo mongosh --quiet --eval 'db.getSiblingDB("secacademy_nosql").device_events.countDocuments()')
+echo "  - secacademy_nosql.users: $mongo_users"
+echo "  - secacademy_nosql.device_events: $mongo_events"
+
+[ "$mongo_users" -eq 4 ] || { echo "BŁĄD: Oczekiwano 4 dokumentów w users"; exit 1; }
+[ "$mongo_events" -eq 3 ] || { echo "BŁĄD: Oczekiwano 3 dokumentów w device_events"; exit 1; }
+
+echo "=== [4/4] Weryfikacja JupyterLab + JupySQL + połączeń Python ==="
 docker exec lab-jupyter python3 -c "
 import os, sqlalchemy
+from pymongo import MongoClient
 engine = sqlalchemy.create_engine(os.environ['DATABASE_URL'])
 with engine.connect() as conn:
     assert conn.execute(sqlalchemy.text('SELECT 1')).scalar() == 1
-print('  - Połączenie Python -> PostgreSQL OK.')
+client = MongoClient(os.environ['MONGO_URI'])
+assert client['secacademy_nosql']['users'].count_documents({}) == 4
+print('  - Połączenia Python -> PostgreSQL & MongoDB OK.')
 "
 
 echo "=== SUKCES: Wszystkie testy smoke_test.sh zakończone pomyślnie! ==="

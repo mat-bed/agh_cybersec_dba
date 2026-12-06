@@ -7,11 +7,10 @@ __pycache__/
 .env
 secrets/
 
-# Dodatkowe usługi - lokalny override, nie commitowany do repo
+# Dodatkowe usługi lokalne - nie commitowane do repo
 docker-compose.override.yml
 services/app-demo/
 services/openldap/
-services/mongo/
 
 # Rozwiązania oraz materiał nieprzeznaczony dla studentów
 notebooks/solutions/

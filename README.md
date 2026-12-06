@@ -1,6 +1,6 @@
 # db-security-lab - Projektowanie baz danych i analityka bezpieczeństwa
 
-Środowisko laboratoryjne oparte na kontenerach Docker: projektowanie relacyjnych baz danych (DDL, DML, normalizacja, transakcje) oraz analityka bezpieczeństwa (wykrywanie incydentów w logach, audyt zapytań i podstawy SQL Injection). Pracę wykonujesz w notebookach Jupyter w przeglądarce.
+Środowisko laboratoryjne oparte na kontenerach Docker: projektowanie relacyjnych baz danych (DDL, DML, normalizacja, transakcje), analityka bezpieczeństwa (wykrywanie incydentów w logach, audyt zapytań, SQL Injection) oraz praca z bazą dokumentową MongoDB (CRUD, agregacje, NoSQL Injection). Pracujesz w notebookach Jupyter, a bazy możesz przeglądać w pgAdmin (PostgreSQL) oraz w MongoDB Compass (MongoDB).
 
 ---
 
@@ -64,7 +64,40 @@ Na Windows (PowerShell) zamiast `cp` użyj `Copy-Item .env.example .env`; pozost
 
 Następnie otwórz JupyterLab: **http://localhost:8888**.
 
+### Panel bazy danych (pgAdmin)
+
+Bazę możesz też przeglądać i uruchamiać w niej SQL w pgAdmin:
+
+1. Otwórz **http://localhost:5050**.
+2. Zaloguj się: e-mail `student@example.com`, hasło `AdminPass123!`.
+3. Rozwiń **Servers -> Laboratorium** i wybierz serwer **secacademy**.
+4. Przy pierwszym połączeniu podaj hasło użytkownika `postgres`: `PostgresSuperSecret123!`.
+
+> Dane logowania do pgAdmin są w `.env` (`PGADMIN_DEFAULT_EMAIL`, `PGADMIN_DEFAULT_PASSWORD`). Przy pustym wolumenie `pgadmin_data` konto i serwer `secacademy` tworzą się automatycznie z `services/pgadmin/servers.json`.
+
 > Przy pierwszym starcie kontener PostgreSQL tworzy **tylko role startowe** (konta). Schemat, tabele i dane powstają w notebooku `notebooks/00_generowanie_danych.ipynb` - uruchom go (krok 3), zanim zaczniesz Bloki 1-2.
+
+### Klient MongoDB (MongoDB Compass)
+
+Bazę dokumentową przeglądasz w darmowym kliencie **MongoDB Compass**, instalowanym na Twoim komputerze.
+Instrukcja i komendy dla Twojego systemu: **https://www.mongodb.com/docs/compass/install/?operating-system=linux&package-type=.deb**
+
+Dla Ubuntu (instalacja z pliku `.deb`):
+
+```bash
+# 1. Pobierz pakiet (aktualną wersję znajdziesz na stronie powyżej)
+wget https://downloads.mongodb.com/compass/mongodb-compass_1.53.4_amd64.deb
+
+# 2. Zainstaluj
+sudo apt install ./mongodb-compass_1.53.4_amd64.deb
+```
+
+Następnie uruchom Compass i połącz się z bazą:
+
+- **Connection string:** `mongodb://localhost:27017`
+- Baza: **secacademy_nosql**, kolekcje: **users** i **device_events**.
+
+> MongoDB działa w środowisku labowym **bez uwierzytelniania** (celowo - do zadań o audycie z Bloku 4), więc w Compass wystarczy `mongodb://localhost:27017`. Kolekcje i dane tworzy `services/mongo/init/01_seed.js` przy pierwszym starcie kontenera (port `27017` jest wystawiony na hosta w `docker-compose.yml`).
 
 ### Przydatne polecenia
 
@@ -86,6 +119,18 @@ PostgreSQL (`secacademy`):
 - Konto aplikacji: `app_user` / `AppUserSecret123!`
 - Konta audytowe: `svc_reporting` / `ReportingPass123!`, `m.kowalski` / `KowalskiPass123!`, `guest_temp` / `GuestTempPass123!`
 
+pgAdmin (panel WWW):
+- Login: `student@example.com` / `AdminPass123!` (zmienne `PGADMIN_DEFAULT_EMAIL` i `PGADMIN_DEFAULT_PASSWORD` w `.env`)
+- Serwer `secacademy` jest dodany automatycznie; hasło do bazy przy pierwszym połączeniu: `PostgresSuperSecret123!`
+
+MongoDB (`secacademy_nosql`):
+- Brak uwierzytelniania (środowisko labowe); połączenie: `mongodb://localhost:27017`
+- Kolekcja `users`: `admin` / `SuperMongoAdminPassword999!`, pozostali użytkownicy / `LabPass123!`
+
+MongoDB Compass (klient graficzny):
+- Połączenie: `mongodb://localhost:27017` (bez uwierzytelniania)
+- Instalacja: https://www.mongodb.com/docs/compass/install/
+
 ---
 
 ## 3. Architektura środowiska
@@ -93,7 +138,9 @@ PostgreSQL (`secacademy`):
 | Kontener | Obraz / Technologia | Rola w laboratorium | Port (host) |
 |---|---|---|---|
 | `lab-postgres` | `postgres:18` (z TLS snakeoil) | Baza relacyjna `secacademy` (~100 tys. logów, 3 anomalie) | `5432` |
-| `lab-jupyter` | JupyterLab + JupySQL + PostgreSQL 18 CLI | Środowisko pracy studenta (notebooki `.ipynb`) | `8888` |
+| `lab-mongo` | `mongo:8` | Baza dokumentowa `secacademy_nosql` | `27017` |
+| `lab-jupyter` | JupyterLab + JupySQL + pymongo + PostgreSQL 18 CLI | Środowisko pracy studenta (notebooki `.ipynb`) | `8888` |
+| `lab-pgadmin` | pgAdmin 4 | Panel WWW do przeglądania PostgreSQL i uruchamiania SQL | `5050` |
 
-- sieć `db-net` (`bridge`): `postgres`, `jupyter`
-- wolumeny: `pg_data` (pliki bazy), `pg_backups` (kopie zapasowe, montowany w Jupyterze jako `/backups`)
+- sieć `db-net` (`bridge`): `postgres`, `mongo`, `jupyter`, `pgadmin`
+- wolumeny: `pg_data` (pliki bazy PostgreSQL), `pg_backups` (kopie zapasowe, montowany w Jupyterze jako `/backups`), `pgadmin_data` (konfiguracja pgAdmin), `mongo_data` (pliki bazy MongoDB)

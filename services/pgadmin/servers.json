@@ -1,0 +1,14 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "secacademy",
+      "Group": "Laboratorium",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "secacademy",
+      "Username": "postgres",
+      "SSLMode": "prefer",
+      "Comment": "Baza laboratorium (schemat i dane z notebooka 00)"
+    }
+  }
+}
