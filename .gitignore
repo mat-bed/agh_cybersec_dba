@@ -12,7 +12,7 @@ docker-compose.override.yml
 services/app-demo/
 services/openldap/
 
-# Rozwiązania oraz materiał pomocniczy (nie commitowane)
-notebooks/solutions/
+# Test wiedzy i materiał pomocniczy (nie commitowane)
+notebooks/test_*.ipynb
 migrations/
 scripts/alert_simulator.py
